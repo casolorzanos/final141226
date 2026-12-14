@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen Final · Programación II</title>
+<meta name="claude:search" content="Examen final de opción múltiple sobre programación en Java: tecnología Java, objetos, tipos, diseño de clases y características avanzadas. El alumno responde 42 preguntas con cronómetro y obtiene la nota al instante.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1c2230;--mu:#5d667a;--li:#d9dde5;--ac:#1f4fa8;--acs:#e8eefb;--ok:#1d7a46;--no:#b3261e;--code:#f0f2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f29;--tx:#e7eaf1;--mu:#9aa3b8;--li:#303747;--ac:#8db2ff;--acs:#222d46;--ok:#6fd39a;--no:#ff8a80;--code:#10131a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:20px 16px 90px}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.05rem;margin:28px 0 10px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--li);border-radius:10px;padding:18px;margin-bottom:14px}.mu{color:var(--mu);font-size:.9rem}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;font:13.5px/1.45 ui-monospace,Consolas,monospace}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-weight:600;float:left;width:100%;margin-bottom:8px}legend+*{clear:both}
+label.op{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--li);border-radius:8px;padding:9px 12px;margin-top:8px;cursor:pointer;white-space:pre-wrap}
+label.op:has(input:checked){border-color:var(--ac);background:var(--acs)}label.op input{margin-top:5px}
+input[type=text],input[type=password]{width:100%;padding:10px;border:1px solid var(--li);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 12px}
+button{font:inherit;font-weight:600;border:1px solid var(--ac);background:var(--ac);color:var(--card);border-radius:8px;padding:10px 18px;cursor:pointer}
+button.sec{background:transparent;color:var(--ac)}
+#barra{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--li);padding:10px 16px;display:none;justify-content:center;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.nota{font-size:3.4rem;font-weight:700;line-height:1}.ok{color:var(--ok)}.no{color:var(--no)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li);padding:7px 4px;text-align:left}td+td,th+th{text-align:right}
+@media print{#barra,button{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="barra"><span id="avance"></span><span id="reloj"></span><button id="fin">Finalizar examen</button></div>
+<script>
+/* ===== Configuración del docente ===== */
+const MINUTOS = 90;            // duración del examen
+const APROBACION = 60;         // % de aciertos que equivale a nota 4
+const MOSTRAR_ERRORES = true;  // lista las preguntas falladas (nunca la respuesta correcta)
+const CLAVE_DOCENTE = "1h2xcovsvdmmz"; // huella de la clave para habilitar a otro alumno
+const UNIDADES = {"1": "Comenzando a trabajar", "2": "Programación Orientada a Objetos", "3": "Identificadores, palabras clave y tipos", "6": "Diseño de clases", "7": "Características avanzadas de las clases"};
+const P = [{"u": 1, "e": "Una alumna compila su programa en una PC con Windows, copia solamente el archivo .class a un servidor Linux con una JVM de versión igual o superior y lo ejecuta. ¿Qué ocurrirá?", "c": "", "o": ["Falla: el archivo .class contiene código máquina nativo de Windows.", "Falla: hay que volver a compilar el código fuente en Linux.", "Funciona: el bytecode no depende del sistema operativo y lo ejecuta la JVM del servidor.", "Funciona solo si el procesador del servidor es igual al de la PC."], "k": "8e68ep6s8f79"}, {"u": 1, "e": "Analice el fragmento. ¿Qué puede afirmarse sobre el objeto creado, inmediatamente después de la segunda línea?", "c": "StringBuilder sb = new StringBuilder(\"informe\");\nsb = null;", "o": ["Queda disponible para el Garbage Collector, pero no se sabe cuándo se liberará la memoria.", "Permanece reservado hasta que el programador libere la memoria manualmente.", "El programa lanza NullPointerException al asignar null.", "Se elimina de la memoria en ese mismo instante."], "k": "14g63cn1y0xvn3"}, {"u": 1, "e": "Un archivo .class fue alterado a mano y ahora contiene instrucciones que corromperían la pila de ejecución. ¿Qué componente del entorno de ejecución está pensado para detectarlo antes de ejecutar ese código?", "c": "", "o": ["El Garbage Collector", "El verificador de bytecode", "El cargador de clases, que recompila el archivo dañado", "El compilador javac"], "k": "18lihfh1f0vhlp"}, {"u": 1, "e": "La carpeta contiene Greeting.java y TestGreeting.java (esta última tiene el método main y usa Greeting). No hay archivos .class. ¿Qué secuencia de comandos compila y ejecuta correctamente el programa?", "c": "", "o": ["javac TestGreeting.java   y luego   java TestGreeting", "javac TestGreeting.java   y luego   java TestGreeting.class", "javac TestGreeting        y luego   java TestGreeting.java", "java TestGreeting.java    y luego   javac TestGreeting"], "k": "7yfat8c3hl4"}, {"u": 1, "e": "El siguiente código está guardado en un archivo llamado Hola.java. ¿Qué sucede?", "c": "public class Saludo {\n    public static void main(String[] args) {\n        System.out.println(\"Hola\");\n    }\n}", "o": ["Compila, pero falla al ejecutar porque no encuentra main.", "Compila y genera Hola.class.", "Compila y muestra Hola.", "Error de compilación: la clase pública debe estar en un archivo llamado Saludo.java."], "k": "kpx747wh7ymj"}, {"u": 1, "e": "Al compilar se obtiene el mensaje «cannot find symbol» señalando la línea del fragmento. ¿Cuál es la causa?", "c": "System.out.printl(\"Total: \" + 10);", "o": ["Falta importar la clase System.", "No se puede concatenar un texto con un número.", "Es un error que aparecerá recién durante la ejecución.", "El método invocado está mal escrito y no existe en el objeto System.out."], "k": "wjz1slikzsgx"}, {"u": 2, "e": "Enunciado de análisis: «Una biblioteca presta libros a sus socios. De cada libro interesa el título y el autor; de cada socio, el nombre y el número de carnet». ¿Qué diseño es el más adecuado?", "c": "", "o": ["Clases Titulo, Autor, Nombre y Carnet; libro y socio son métodos.", "Clases Libro y Socio; título, autor, nombre y número de carnet son atributos.", "Clases Prestar y Tener; libro y socio son atributos.", "Una única clase Biblioteca con todo el programa dentro de main."], "k": "ca0tli19wx8ae"}, {"u": 2, "e": "¿Qué muestra el programa?", "c": "Perro a = new Perro();\nPerro b = new Perro();\na.peso = 30;\nb.peso = 12;\nSystem.out.println(a.peso + \" \" + b.peso);", "o": ["30 12", "12 12", "0 0", "30 30"], "k": "1alu5hg1wp60dk"}, {"u": 2, "e": "Dada la clase, ¿qué muestra el fragmento?", "c": "class Paquete {\n    private int peso;\n    public void setPeso(int p) {\n        if (p > 0) peso = p;\n    }\n    public int getPeso() { return peso; }\n}\n\n// en main:\nPaquete x = new Paquete();\nx.setPeso(50);\nx.setPeso(-10);\nSystem.out.println(x.getPeso());", "o": ["-10", "0", "No compila, porque peso es privado.", "50"], "k": "1676uqloa5uct"}, {"u": 2, "e": "Con la misma idea de encapsulamiento, otra clase (Main) ejecuta lo siguiente. ¿Qué ocurre?", "c": "class Paquete {\n    private int peso;\n}\n\n// en la clase Main:\nPaquete x = new Paquete();\nx.peso = -10;", "o": ["Se asigna -10 sin problemas.", "Se ignora la asignación y peso queda en 0.", "Error de compilación: peso no es accesible desde fuera de Paquete.", "Compila, pero lanza una excepción al ejecutar."], "k": "1b39s552dnbft"}, {"u": 2, "e": "¿Qué sucede con la instrucción  Cuenta c = new Cuenta();  dada esta clase?", "c": "class Cuenta {\n    private double saldo;\n    public Cuenta(double inicial) { saldo = inicial; }\n}", "o": ["Compila y el saldo queda en 0.0.", "Compila, pero falla al ejecutar.", "No compila: al declarar un constructor propio ya no existe el constructor por defecto.", "Compila y el saldo queda en null."], "k": "1u6iuqo18thqwo"}, {"u": 2, "e": "Preste atención a la declaración. ¿Qué muestra el fragmento?", "c": "class Gato {\n    int vidas;\n    public void Gato() { vidas = 7; }\n}\n\n// en main:\nGato g = new Gato();\nSystem.out.println(g.vidas);", "o": ["null", "0", "7", "No compila."], "k": "1tfsxlb22p1tj"}, {"u": 2, "e": "Se compila con  javac -d salida Factura.java  un archivo cuya primera línea es la siguiente. ¿Dónde queda el archivo compilado?", "c": "package empresa.ventas;\n\npublic class Factura { }", "o": ["salida/Factura.class", "salida/empresa.ventas.Factura.class", "salida/empresa/ventas/Factura.class", "empresa.ventas/Factura.class"], "k": "j3zk7130bapn"}, {"u": 2, "e": "¿Qué ocurre al compilar este código?", "c": "import java.util.*;\nimport java.sql.*;\n\npublic class Main {\n    Date fecha;\n}", "o": ["Error: la referencia a Date es ambigua porque existe en ambos paquetes.", "Error: no se permiten dos sentencias import.", "Usa java.sql.Date porque se importó al final.", "Usa java.util.Date porque se importó primero."], "k": "1n6j3sty5h9hl"}, {"u": 3, "e": "¿En cuál de las opciones TODOS los identificadores son válidos?", "c": "", "o": ["$total, _aux, precio2", "class, nombre, edad", "2precio, total, aux", "mi-variable, valor, x"], "k": "lcm32v2tez1b"}, {"u": 3, "e": "¿Qué muestra el fragmento?", "c": "int a = 7, b = 2;\ndouble r = a / b;\nSystem.out.println(r);", "o": ["3", "3.5", "3.0", "No compila."], "k": "1crw97t1lnfk5x"}, {"u": 3, "e": "¿Qué línea impide que el fragmento compile?", "c": "byte contador = 10;\ncontador = contador + 1;   // línea A\ncontador += 1;             // línea B", "o": ["Solo la línea B, porque += no se aplica a byte.", "Solo la línea A, porque el resultado de la suma es int.", "Las líneas A y B.", "Ninguna: el fragmento compila."], "k": "mev8cf10r297"}, {"u": 3, "e": "¿Cuál de estas declaraciones produce un error de compilación?", "c": "", "o": ["long iva = 10;", "double iva = 10.5;", "float iva = 10.5f;", "float iva = 10.5;"], "k": "w8l4yj1b5kmsr"}, {"u": 3, "e": "Los atributos no se inicializan explícitamente. ¿Qué se muestra?", "c": "class Ficha {\n    int numero;\n    boolean activa;\n    String titulo;\n}\n\n// en main:\nFicha f = new Ficha();\nSystem.out.println(f.numero + \" \" + f.activa + \" \" + f.titulo);", "o": ["0 true \"\"", "null null null", "0 false null", "No compila: faltan los valores iniciales."], "k": "be4iq012e7e18"}, {"u": 3, "e": "¿Qué muestra el fragmento?", "c": "class Punto {\n    int x;\n}\n\n// en main:\nPunto p1 = new Punto();\np1.x = 1;\nPunto p2 = p1;\np2.x = 10;\nSystem.out.println(p1.x);", "o": ["0", "10", "1", "No compila."], "k": "n0xmnw7j81g4"}, {"u": 3, "e": "Analice el pasaje de parámetros. ¿Qué muestra el programa?", "c": "class Caja { int v; }\n\npublic class Main {\n    static void cambiar(int n, Caja c) {\n        n = 100;\n        c.v = 100;\n        c = new Caja();\n        c.v = 500;\n    }\n    public static void main(String[] args) {\n        int n = 1;\n        Caja c = new Caja();\n        c.v = 1;\n        cambiar(n, c);\n        System.out.println(n + \" \" + c.v);\n    }\n}", "o": ["1 500", "1 100", "100 500", "1 1"], "k": "1dghjhr3b0bjb"}, {"u": 3, "e": "¿Qué muestra el fragmento?", "c": "class Alumno {\n    private int edad;\n    public Alumno(int edad) {\n        edad = edad;\n    }\n    public int getEdad() { return edad; }\n}\n\n// en main:\nSystem.out.println(new Alumno(20).getEdad());", "o": ["20", "0", "No compila.", "null"], "k": "1du7z7h1ktcblp"}, {"u": 6, "e": "¿Qué muestra el fragmento?", "c": "class Animal {\n    String sonido() { return \"...\"; }\n}\nclass Perro extends Animal {\n    String sonido() { return \"Guau\"; }\n}\n\n// en main:\nAnimal a = new Perro();\nSystem.out.println(a.sonido());", "o": ["Guau...", "Guau", "No compila: a es de tipo Animal.", "..."], "k": "3dha1u1jzagqy"}, {"u": 6, "e": "¿Qué ocurre al compilar estas clases?", "c": "class Base {\n    public void imprimir() { }\n}\nclass Derivada extends Base {\n    void imprimir() { }\n}", "o": ["Compila correctamente.", "Error: Derivada no puede tener métodos propios.", "Compila, porque se trata de una sobrecarga.", "Error: un método sobrescrito no puede ser menos accesible que el original."], "k": "nivq5w14eklyk"}, {"u": 6, "e": "¿Qué muestra la instrucción  new Taxi();  ?", "c": "class Vehiculo {\n    Vehiculo() { System.out.print(\"V\"); }\n}\nclass Auto extends Vehiculo {\n    Auto() { System.out.print(\"A\"); }\n}\nclass Taxi extends Auto {\n    Taxi() { System.out.print(\"T\"); }\n}", "o": ["T", "TAV", "VT", "VAT"], "k": "9h310t1jydpoh"}, {"u": 6, "e": "¿Por qué NO compila este código?", "c": "class Empleado {\n    Empleado(String nombre) { }\n}\nclass Gerente extends Empleado {\n    Gerente() {\n        System.out.println(\"Gerente creado\");\n    }\n}", "o": ["Los constructores se heredan y Gerente lo duplica.", "Una subclase no puede declarar constructores.", "No se puede imprimir dentro de un constructor.", "Java agrega super() y la clase Empleado no tiene un constructor sin argumentos."], "k": "6x6q7x14dtvx5"}, {"u": 6, "e": "¿Qué sucede con este fragmento?", "c": "class Figura { }\nclass Circulo extends Figura {\n    double radio = 2;\n}\n\n// en main:\nFigura f = new Circulo();\nSystem.out.println(f.radio);", "o": ["Compila y lanza ClassCastException.", "Muestra 2.0.", "Muestra 0.0.", "No compila: a través de una referencia Figura no se ve el atributo radio."], "k": "4pyx9hf4fad"}, {"u": 6, "e": "¿Cuál es el comportamiento del fragmento?", "c": "class Animal { }\nclass Gato extends Animal { }\n\n// en main:\nAnimal a = new Animal();\nif (a instanceof Gato)\n    System.out.print(\"es gato \");\nGato g = (Gato) a;", "o": ["Compila; no imprime nada y lanza ClassCastException en la conversión.", "Compila y g queda con valor null.", "Imprime «es gato» y finaliza normalmente.", "No compila: no se puede convertir Animal en Gato."], "k": "tla8yv1wj9sbr"}, {"u": 6, "e": "Los métodos están sobrecargados. ¿Qué muestra el programa?", "c": "public class Main {\n    static void ver(int x)    { System.out.print(\"int \"); }\n    static void ver(double x) { System.out.print(\"double \"); }\n    static void ver(Object x) { System.out.print(\"Object \"); }\n\n    public static void main(String[] args) {\n        ver('a');\n        ver(2.5f);\n        ver(\"2\");\n    }\n}", "o": ["int double Object", "Object double Object", "int Object int", "int double int"], "k": "1vn27159s2no9"}, {"u": 6, "e": "¿Qué muestra el fragmento?", "c": "String a = new String(\"java\");\nString b = new String(\"java\");\nSystem.out.println((a == b) + \" \" + a.equals(b));", "o": ["true false", "true true", "false false", "false true"], "k": "1wx0qre4ns5py"}, {"u": 6, "e": "¿Qué muestra el fragmento?", "c": "class Libro {\n    String titulo;\n    Libro(String t) { titulo = t; }\n    public String toString() { return \"Libro: \" + titulo; }\n}\n\n// en main:\nSystem.out.println(new Libro(\"Rayuela\"));", "o": ["Rayuela", "Libro: Rayuela", "No compila: println no acepta un Libro.", "La dirección de memoria del objeto"], "k": "1yndsxy1q1loz6"}, {"u": 6, "e": "Analice el uso de la clase envoltura. ¿Qué ocurre?", "c": "Integer total = null;\nint suma = total + 1;", "o": ["Compila, pero lanza NullPointerException al intentar el unboxing.", "suma vale 1.", "suma vale null.", "No compila: Integer no admite null."], "k": "17igrrd8uv3c1"}, {"u": 7, "e": "¿Qué muestra el fragmento?", "c": "class Turno {\n    static int total = 0;\n    int numero;\n    Turno() { numero = ++total; }\n}\n\n// en main:\nTurno a = new Turno();\nTurno b = new Turno();\nSystem.out.println(a.numero + \" \" + b.numero + \" \" + Turno.total);", "o": ["1 2 0", "1 2 2", "1 1 1", "2 2 2"], "k": "1r83o7f1qqwte3"}, {"u": 7, "e": "¿Qué ocurre con este programa?", "c": "public class Main {\n    int stock = 5;\n    public static void main(String[] args) {\n        System.out.println(stock);\n    }\n}", "o": ["Muestra 5.", "No compila: un método static no puede usar directamente un atributo de instancia.", "Compila y falla al ejecutar.", "Muestra 0."], "k": "q7gftl1kkc83t"}, {"u": 7, "e": "¿En qué orden se muestran los mensajes?", "c": "public class Main {\n    static {\n        System.out.print(\"S \");\n    }\n    Main() {\n        System.out.print(\"C \");\n    }\n    public static void main(String[] args) {\n        System.out.print(\"M \");\n        new Main();\n        new Main();\n    }\n}", "o": ["S M C C", "M S C S C", "S C M C", "M C C S"], "k": "f5vcx998u6tt"}, {"u": 7, "e": "Sobre la variable final, ¿qué afirmación es correcta?", "c": "final int[] notas = {4, 6};\nnotas[0] = 10;            // línea A\nnotas = new int[] {8};    // línea B", "o": ["Ninguna de las dos líneas compila.", "La línea A no compila y la línea B es válida.", "La línea A es válida y la línea B no compila.", "Las dos líneas son válidas."], "k": "dcx9h51fn5sr5"}, {"u": 7, "e": "¿Qué muestra el programa?", "c": "enum Estado { PENDIENTE, ENVIADO, ENTREGADO }\n\npublic class Main {\n    public static void main(String[] args) {\n        Estado e = Estado.valueOf(\"ENVIADO\");\n        System.out.println(e.ordinal() + \" \" + Estado.values().length);\n    }\n}", "o": ["2 3", "1 2", "1 3", "ENVIADO 3"], "k": "fpigbx1yb4641"}, {"u": 7, "e": "Analice este tipo enumerado avanzado. ¿Qué muestra?", "c": "enum Plan {\n    BASICO(100), PLUS(250);\n\n    private final int precio;\n    Plan(int precio) { this.precio = precio; }\n    int anual() { return precio * 12; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Plan.PLUS.anual());\n    }\n}", "o": ["1200", "3000", "No compila: un enum no puede tener constructor.", "250"], "k": "1419gg019hq1nw"}, {"u": 7, "e": "¿Qué muestra el programa?", "c": "import static java.lang.Math.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(max(3, 7) + (int) sqrt(16));\n    }\n}", "o": ["74", "No compila: falta escribir Math. delante de cada método.", "11", "7"], "k": "7csqs82n1d2w"}, {"u": 7, "e": "¿Qué ocurre al compilar?", "c": "abstract class Pago {\n    abstract double total();\n}\nclass Efectivo extends Pago { }", "o": ["Compila; total() devuelve 0.0 por defecto.", "Compila, pero falla al crear un Efectivo.", "Error: Efectivo debe implementar total() o declararse abstract.", "Error: una clase abstracta no puede tener subclases."], "k": "az5kq51xuu33t"}, {"u": 7, "e": "Según estas declaraciones, ¿cuál de las asignaciones NO compila?", "c": "interface Volador { }\ninterface Nadador { }\nclass Ave { }\nclass Pato extends Ave implements Volador, Nadador { }\nclass Halcon extends Ave implements Volador { }", "o": ["Ave a = new Halcon();", "Volador v = new Pato();", "Nadador n = new Halcon();", "Nadador n = new Pato();"], "k": "1r4a3bltxwtdt"}, {"u": 7, "e": "Un sistema tiene las clases Factura, Empleado e Informe, sin relación de herencia entre ellas. Todas deben poder «imprimirse», cada una a su manera, y un único método debe recibir cualquiera de ellas. ¿Cuál es el mejor diseño?", "c": "", "o": ["Crear en cada clase un método static imprimir().", "Definir una interfaz Imprimible y que las tres clases la implementen.", "Hacer que Empleado e Informe hereden de Factura.", "Declarar las tres clases como final."], "k": "3za4e1jxkgih"}];
+
+function huella(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<50;r++)for(let i=0;i<s.length;i++){const c=s.charCodeAt(i)+r;h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}return (h1>>>0).toString(36)+(h2>>>0).toString(36);}
+const KEY="examen-prog2-final-v1";
+let E=null;
+try{E=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}};
+const app=document.getElementById("app"),barra=document.getElementById("barra");
+let timer=null,confirmar=false;
+const el=(t,a={},...h)=>{const n=document.createElement(t);for(const k in a){if(k==="on")n.onclick=a[k];else n.setAttribute(k,a[k]);}n.append(...h);return n;};
+const mezclar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+function inicio(){
+  clearInterval(timer);barra.style.display="none";
+  const nom=el("input",{type:"text",id:"nom",autocomplete:"off"}),dni=el("input",{type:"text",id:"dni",inputmode:"numeric",autocomplete:"off"});
+  const aviso=el("p",{class:"no",role:"alert"});
+  app.replaceChildren(el("div",{class:"card"},
+    el("div",{class:"mu"},"CENT N°35 «Prof. José Julián Godoy» · Programación II"),
+    el("h1",{},"Examen Final: Programación en Java"),
+    el("p",{},`${P.length} preguntas de opción múltiple, una sola respuesta correcta por pregunta. Tiempo: ${MINUTOS} minutos. Se aprueba con nota 4 (${APROBACION} % de aciertos). Las respuestas incorrectas no descuentan.`),
+    el("p",{},"Lea con atención el código antes de responder. Al finalizar verá la nota en el momento."),
+    el("label",{for:"nom"},"Apellido y nombre"),nom,el("label",{for:"dni"},"DNI"),dni,
+    el("button",{on:()=>{
+      if(!nom.value.trim()||!dni.value.trim()){aviso.textContent="Complete apellido, nombre y DNI para comenzar.";return;}
+      const orden=[];for(const u in UNIDADES)orden.push(...mezclar(P.map((p,i)=>i).filter(i=>P[i].u==u)));
+      E={nom:nom.value.trim(),dni:dni.value.trim(),ini:Date.now(),orden,ops:P.map(p=>mezclar(p.o.map((_,i)=>i))),r:{},fin:null};
+      guardar();examen();
+    }},"Comenzar examen"),aviso));
+}
+
+function examen(){
+  app.replaceChildren(el("div",{class:"mu"},`${E.nom} · DNI ${E.dni}`));
+  let u=null;
+  E.orden.forEach((qi,n)=>{
+    const p=P[qi];
+    if(p.u!==u){u=p.u;app.append(el("h2",{},UNIDADES[u]));}
+    const fs=el("fieldset",{},el("legend",{},`${n+1}. ${p.e}`));
+    if(p.c)fs.append(el("pre",{},p.c));
+    E.ops[qi].forEach(oi=>{
+      const r=el("input",{type:"radio",name:"q"+qi});r.checked=E.r[qi]===oi;
+      r.onchange=()=>{E.r[qi]=oi;confirmar=false;guardar();estado();};
+      fs.append(el("label",{class:"op"},r,el("span",{},p.o[oi])));
+    });
+    app.append(el("div",{class:"card"},fs));
+  });
+  barra.style.display="flex";confirmar=false;
+  clearInterval(timer);timer=setInterval(estado,1000);estado();window.scrollTo(0,0);
+}
+
+function estado(){
+  if(!E||E.fin)return;
+  const resta=Math.max(0,Math.round((E.ini+MINUTOS*60000-Date.now())/1000));
+  if(!resta){terminar();return;}
+  const faltan=P.length-Object.keys(E.r).length;
+  document.getElementById("avance").textContent=confirmar&&faltan?`Faltan ${faltan} sin responder`:`${P.length-faltan}/${P.length}`;
+  document.getElementById("reloj").textContent=Math.floor(resta/60)+":"+String(resta%60).padStart(2,"0");
+  document.getElementById("fin").textContent=confirmar?"Confirmar entrega":"Finalizar examen";
+}
+document.getElementById("fin").onclick=()=>{if(confirmar)terminar();else{confirmar=true;estado();}};
+
+function terminar(){E.fin=Math.min(Date.now(),E.ini+MINUTOS*60000);guardar();resultado();}
+
+function resultado(){
+  clearInterval(timer);barra.style.display="none";
+  const bien=qi=>E.r[qi]!==undefined&&huella(qi+"|"+P[qi].o[E.r[qi]])===P[qi].k;
+  const ok=E.orden.filter(bien).length,pct=ok*100/P.length;
+  const nota=Math.floor(pct>=APROBACION?4+(pct-APROBACION)*6/(100-APROBACION):1+pct*3/APROBACION);
+  const aprobado=pct>=APROBACION,f=new Date(E.fin);
+  const tabla=el("table",{},el("tr",{},el("th",{},"Unidad"),el("th",{},"Aciertos")));
+  for(const u in UNIDADES){const ids=E.orden.filter(i=>P[i].u==u);tabla.append(el("tr",{},el("td",{},UNIDADES[u]),el("td",{},`${ids.filter(bien).length} de ${ids.length}`)));}
+  const texto=`Examen Final Programación II\n${E.nom} - DNI ${E.dni}\n${f.toLocaleString("es-AR")}\nAciertos: ${ok}/${P.length} (${pct.toFixed(1)} %)\nNota: ${nota} - ${aprobado?"APROBADO":"DESAPROBADO"}`;
+  const msj=el("p",{class:"mu",role:"status"});
+  const botones=el("p",{},el("button",{on:()=>navigator.clipboard.writeText(texto).then(()=>msj.textContent="Resultado copiado.").catch(()=>msj.textContent="No se pudo copiar. Tome una captura de pantalla.")},"Copiar resultado")," ");
+  if(window.top===window)botones.append(el("button",{class:"sec",on:()=>window.print()},"Imprimir / guardar PDF"));
+  app.replaceChildren(el("div",{class:"card"},
+    el("div",{class:"mu"},`${E.nom} · DNI ${E.dni} · ${f.toLocaleString("es-AR")}`),
+    el("h1",{},"Resultado"),
+    el("div",{class:"nota "+(aprobado?"ok":"no")},String(nota)),
+    el("p",{class:aprobado?"ok":"no"},el("strong",{},aprobado?"APROBADO":"DESAPROBADO")),
+    el("p",{},`${ok} respuestas correctas de ${P.length} (${pct.toFixed(1)} %). Tiempo usado: ${Math.max(1,Math.round((E.fin-E.ini)/60000))} min.`),
+    tabla,botones,msj));
+  const mal=E.orden.map((qi,n)=>[qi,n]).filter(([qi])=>!bien(qi));
+  if(MOSTRAR_ERRORES&&mal.length){
+    app.append(el("h2",{},"Preguntas para revisar"));
+    for(const [qi,n] of mal){const p=P[qi],c=el("div",{class:"card"},el("strong",{},`${n+1}. ${p.e}`));
+      if(p.c)c.append(el("pre",{},p.c));
+      c.append(el("div",{class:"no"},"Su respuesta: "+(E.r[qi]===undefined?"sin responder":p.o[E.r[qi]])));app.append(c);}
+  }
+  const clave=el("input",{type:"password",id:"cl",autocomplete:"off"}),err=el("span",{class:"no"});
+  app.append(el("details",{class:"card"},el("summary",{},"Docente: habilitar a otro alumno"),el("label",{for:"cl"},"Clave"),clave,
+    el("button",{class:"sec",on:()=>{if(huella(clave.value)!==CLAVE_DOCENTE){err.textContent=" Clave incorrecta.";return;}E=null;try{localStorage.removeItem(KEY)}catch(e){}inicio();}},"Reiniciar"),err));
+  window.scrollTo(0,0);
+}
+E?(E.fin?resultado():examen()):inicio();
+</script>
+</body>
+</html>
